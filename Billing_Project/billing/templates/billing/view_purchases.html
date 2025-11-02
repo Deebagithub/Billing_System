@@ -1,0 +1,140 @@
+{% extends 'billing/base.html' %}
+
+{% block title %}Previous Purchases - Billing System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .search-section {
+        padding: 20px;
+        background-color: #ebf5fb;
+        border-radius: 6px;
+        border: 1px solid #aed6f1;
+        margin-bottom: 24px;
+    }
+    
+    .search-section form {
+        display: flex;
+        gap: 12px;
+        align-items: flex-end;
+    }
+    
+    .search-section .form-group {
+        flex: 1;
+        margin-bottom: 0;
+    }
+    
+    .search-section .btn {
+        white-space: nowrap;
+    }
+    
+    .purchases-header {
+        margin-bottom: 20px;
+    }
+    
+    .purchases-header h2 {
+        font-size: 18px;
+        color: #666;
+        font-weight: 500;
+        margin: 0;
+    }
+    
+    .empty-state {
+        padding: 40px 20px;
+        text-align: center;
+        background-color: #ebf5fb;
+        border-radius: 6px;
+        border: 1px dashed #aed6f1;
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 2px solid #e2e8f0;
+    }
+    
+    .btn-view {
+        padding: 6px 16px;
+        background-color: #3498db;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 500;
+        transition: background-color 0.2s ease;
+    }
+    
+    .btn-view:hover {
+        background-color: #2980b9;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>Previous Purchases</h1>
+
+    <div class="search-section">
+    <form method="get">
+        <div class="form-group">
+            <label for="customer_email">Search by Customer Email</label>
+            <input type="email" id="customer_email" name="customer_email" value="{{ customer_email }}" placeholder="customer@example.com" required>
+        </div>
+        <button type="submit" class="btn">Search</button>
+    </form>
+</div>
+
+{% if customer_email %}
+    {% if purchases %}
+    <div class="purchases-header">
+        <h2>Purchases for <strong>{{ customer_email }}</strong></h2>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Purchase ID</th>
+                <th>Date</th>
+                <th>Total Amount</th>
+                <th>Tax</th>
+                <th>Grand Total</th>
+                <th>Paid</th>
+                <th>Balance</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for purchase in purchases %}
+            <tr>
+                <td><strong>#{{ purchase.id }}</strong></td>
+                <td>{{ purchase.created_at|date:"Y-m-d H:i:s" }}</td>
+                <td>₹{{ purchase.total_amount|floatformat:2 }}</td>
+                <td>₹{{ purchase.total_tax|floatformat:2 }}</td>
+                <td><strong>₹{{ purchase.get_grand_total|floatformat:2 }}</strong></td>
+                <td>₹{{ purchase.paid_amount|floatformat:2 }}</td>
+                <td>₹{{ purchase.balance_amount|floatformat:2 }}</td>
+                <td>
+                    <a href="{% url 'billing:purchase_detail' purchase.id %}" class="btn-view">View Details</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <p><strong>No purchases found</strong></p>
+        <p>No purchases found for {{ customer_email }}.</p>
+    </div>
+    {% endif %}
+{% else %}
+<div class="empty-state">
+    <p><strong>Search for purchases</strong></p>
+    <p>Please enter a customer email to search for previous purchases.</p>
+</div>
+{% endif %}
+
+<div class="action-buttons">
+    <a href="{% url 'billing:create_bill' %}" class="btn">Create New Bill</a>
+</div>
+{% endblock %}

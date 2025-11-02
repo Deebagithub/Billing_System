@@ -1,0 +1,901 @@
+{% extends 'billing/base.html' %}
+
+{% block title %}Create Bill - Billing System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .billing-form {
+        width: 100%;
+    }
+    
+    .page-title {
+        color: #2c3e50;
+        margin: 0 0 25px 0;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #3498db;
+        font-size: 24px;
+        font-weight: 600;
+    }
+    
+    .form-row {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 24px;
+        align-items: flex-end;
+    }
+    
+    .form-group {
+        flex: 1;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: #4a5568;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 14px 18px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 15px;
+        background-color: white;
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+    
+    .form-group select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%234a5568' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 16px center;
+        padding-right: 45px;
+        cursor: pointer;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.1);
+        background-color: #ffffff;
+    }
+    
+    .form-group select:hover {
+        border-color: #85c1e9;
+        background-color: #ffffff;
+    }
+    
+    .customer-email-section {
+        margin-bottom: 24px;
+        padding: 20px;
+        background-color: #ebf5fb;
+        border-radius: 6px;
+        border: 1px solid #aed6f1;
+    }
+    
+    .bill-section {
+        margin-bottom: 24px;
+        padding: 20px;
+        background-color: #ffffff;
+        border-radius: 6px;
+        border: 1px solid #aed6f1;
+    }
+    
+    .bill-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .bill-section-header h2 {
+        margin: 0;
+        font-size: 22px;
+        color: #2c3e50;
+        font-weight: 700;
+    }
+    
+    .product-row {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 12px;
+        padding: 14px 18px;
+        background: white;
+        border-radius: 6px;
+        border: 1px solid #aed6f1;
+        transition: border-color 0.2s ease;
+        align-items: center;
+    }
+    
+    .product-row:hover {
+        border-color: #85c1e9;
+        background-color: #f8f9fa;
+    }
+    
+    .product-input-section {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .product-input-row {
+        display: contents;
+    }
+    
+    .product-input-row .form-group {
+        margin-bottom: 0;
+        min-width: 0;
+    }
+    
+    .product-input-row .form-group:first-child {
+        flex: 2;
+        min-width: 250px;
+    }
+    
+    .product-input-row .form-group:last-child {
+        flex: 0 0 120px;
+    }
+    
+    .product-input-row .form-group label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #4a5568;
+        margin-bottom: 6px;
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .product-input-row .form-group input,
+    .product-input-row .form-group select {
+        padding: 8px 12px;
+        font-size: 14px;
+        width: 100%;
+        border: 1px solid #ddd;
+    }
+    
+    .product-price-display {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        padding: 0 16px;
+        border-left: 1px solid #aed6f1;
+        border-right: 1px solid #aed6f1;
+    }
+    
+    .price-item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        align-items: center;
+        min-width: 90px;
+    }
+    
+    .price-label {
+        font-size: 9px;
+        color: #718096;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        font-weight: 700;
+    }
+    
+    .price-amount {
+        font-weight: 700;
+        color: #2d3748;
+        font-size: 15px;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+    
+    .price-amount.unit-price {
+        color: #555;
+        font-size: 15px;
+    }
+    
+    .price-amount.subtotal {
+        color: #555;
+        font-size: 15px;
+    }
+    
+    .price-amount.tax {
+        color: #555;
+        font-size: 14px;
+    }
+    
+    .price-amount.total {
+        color: #2c3e50;
+        font-size: 16px;
+        font-weight: 700;
+    }
+    
+    .product-actions {
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .product-totals-section {
+        padding: 10px 18px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        min-width: 120px;
+        background-color: #3498db;
+        color: white;
+        border-radius: 4px;
+        margin-left: 8px;
+    }
+    
+    .product-totals-section .price-label {
+        color: rgba(255,255,255,0.9);
+        font-size: 10px;
+    }
+    
+    .product-totals-section .price-amount {
+        color: white;
+        font-size: 18px;
+        font-weight: 700;
+    }
+    
+    .product-select option {
+        padding: 10px;
+        font-size: 14px;
+    }
+    
+    @media (max-width: 1400px) {
+        .product-price-display {
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .price-item {
+            min-width: 80px;
+        }
+    }
+    
+    @media (max-width: 1024px) {
+        .product-row {
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .product-price-display {
+            border-left: none;
+            border-right: none;
+            border-top: 2px solid #e2e8f0;
+            border-bottom: 2px solid #e2e8f0;
+            padding: 12px 0;
+            width: 100%;
+            margin: 8px 0;
+        }
+        
+        .product-totals-section {
+            margin-left: 0;
+            width: 100%;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .product-input-section {
+            flex-direction: column;
+            width: 100%;
+        }
+        
+        .product-input-row .form-group:first-child,
+        .product-input-row .form-group:last-child {
+            width: 100%;
+            flex: 1;
+        }
+        
+        .product-price-display {
+            flex-wrap: wrap;
+            justify-content: space-around;
+        }
+    }
+    
+    .btn-add-new {
+        background-color: #3498db;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: background-color 0.2s ease;
+    }
+    
+    .btn-add-new:hover {
+        background-color: #2980b9;
+    }
+    
+    .btn-remove {
+        background-color: #dc3545;
+        color: white;
+        padding: 8px 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: background-color 0.2s ease;
+        white-space: nowrap;
+        min-width: 40px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .btn-remove:hover {
+        background-color: #c82333;
+    }
+    
+    .separator {
+        border-top: 1px solid #aed6f1;
+        margin: 30px 0;
+    }
+    
+    .denomination-section {
+        margin-bottom: 24px;
+        padding: 20px;
+        background-color: #ebf5fb;
+        border-radius: 6px;
+        border: 1px solid #aed6f1;
+    }
+    
+    .denomination-section h2 {
+        font-size: 18px;
+        margin-bottom: 18px;
+        color: #2c3e50;
+        font-weight: 600;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #85c1e9;
+    }
+    
+    .denomination-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+    }
+    
+    .denomination-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px;
+        background: white;
+        border-radius: 4px;
+        border: 1px solid #aed6f1;
+        transition: border-color 0.2s ease;
+    }
+    
+    .denomination-row:hover {
+        border-color: #85c1e9;
+        background-color: #f8f9fa;
+    }
+    
+    .denomination-value {
+        width: 90px;
+        font-weight: 600;
+        color: white;
+        font-size: 16px;
+        padding: 8px 12px;
+        background-color: #3498db;
+        border-radius: 4px;
+        text-align: center;
+    }
+    
+    .denomination-count {
+        flex: 1;
+    }
+    
+    .denomination-count input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        text-align: center;
+        background-color: white;
+        font-size: 16px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .denomination-count input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+    
+    .denomination-label {
+        width: 60px;
+        color: #718096;
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .bill-summary {
+        margin-top: 24px;
+        padding: 20px;
+        background-color: #ebf5fb;
+        border-radius: 6px;
+        border: 1px solid #aed6f1;
+    }
+    
+    .bill-summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        padding: 8px 0;
+        font-size: 14px;
+        border-bottom: 1px solid #aed6f1;
+    }
+    
+    .bill-summary-row:last-child {
+        border-bottom: none;
+    }
+    
+    .bill-summary-row.total {
+        border-top: 2px solid #3498db;
+        padding-top: 14px;
+        margin-top: 8px;
+        font-weight: 700;
+        font-size: 18px;
+        color: #2c3e50;
+        background-color: #ffffff;
+        padding: 14px 12px;
+        border-radius: 4px;
+        margin-bottom: 0;
+    }
+    
+    .cash-paid-section {
+        margin-top: 24px;
+        margin-bottom: 24px;
+        padding: 20px;
+        background-color: #2c3e50;
+        border-radius: 6px;
+        color: white;
+        max-width: 400px;
+    }
+    
+    .cash-paid-section label {
+        margin-bottom: 10px;
+        color: rgba(255,255,255,0.95);
+        font-weight: 600;
+    }
+    
+    .calculated-amount {
+        padding: 16px;
+        background-color: rgba(255,255,255,0.1);
+        border-radius: 4px;
+        border: 1px solid rgba(255,255,255,0.2);
+        margin-top: 10px;
+    }
+    
+    .calculated-amount strong {
+        font-size: 16px;
+        color: white;
+        font-weight: 600;
+    }
+    
+    #calculated_total {
+        color: white;
+        font-size: 24px;
+        font-weight: 700;
+    }
+    
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 16px;
+        margin-top: 40px;
+        padding-top: 24px;
+        border-top: 3px solid #e2e8f0;
+    }
+    
+    .btn-cancel {
+        background-color: #7f8c8d;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 500;
+        transition: background-color 0.2s ease;
+    }
+    
+    .btn-cancel:hover {
+        background-color: #5d6d7e;
+    }
+    
+    .btn {
+        padding: 10px 24px;
+        background-color: #3498db;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background-color 0.2s ease;
+    }
+    
+    .btn:hover {
+        background-color: #2980b9;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="billing-form">
+    <h1 class="page-title">Create New Bill</h1>
+    
+    <form method="post" action="{% url 'billing:generate_bill' %}" id="billForm">
+        {% csrf_token %}
+        
+        <div class="customer-email-section">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="customer_email">Customer Email</label>
+                    <input type="email" id="customer_email" name="customer_email" placeholder="customer@example.com" required>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bill-section">
+            <div class="bill-section-header">
+                <h2>Bill Section</h2>
+                <button type="button" id="addProductBtn" class="btn-add-new">Add New</button>
+            </div>
+            
+            <div id="productsContainer">
+                <div class="product-row" data-index="0">
+                    <div class="product-input-section">
+                        <div class="product-input-row">
+                            <div class="form-group">
+                                <label>Product ID</label>
+                                <select name="product_id[]" class="product-select" required>
+                                    <option value="">-- Select Product --</option>
+                                    {% for product in products %}
+                                    <option value="{{ product.product_id }}" 
+                                            data-stock="{{ product.available_stocks }}"
+                                            data-price="{{ product.price }}"
+                                            data-tax="{{ product.tax_percentage }}"
+                                            data-name="{{ product.name }}">
+                                        {{ product.product_id }} - {{ product.name }} (₹{{ product.price }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Quantity</label>
+                                <input type="number" name="quantity[]" class="quantity-input" min="1" placeholder="Qty" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="product-price-display">
+                        <div class="price-item">
+                            <span class="price-label">Unit</span>
+                            <span class="price-amount unit-price unit-price-display">₹0.00</span>
+                        </div>
+                        <div class="price-item">
+                            <span class="price-label">Subtotal</span>
+                            <span class="price-amount subtotal subtotal-display">₹0.00</span>
+                        </div>
+                        <div class="price-item">
+                            <span class="price-label">Tax</span>
+                            <span class="price-amount tax tax-display">₹0.00</span>
+                        </div>
+                        <div class="price-item">
+                            <span class="price-label">Total</span>
+                            <span class="price-amount total total-display">₹0.00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="product-actions">
+                        <button type="button" class="btn-remove remove-product">Remove</button>
+                    </div>
+                    
+                    <div class="product-totals-section">
+                        <span class="price-label">Total</span>
+                        <span class="price-amount total-display">₹0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="separator"></div>
+        
+        <div class="denomination-section">
+            <h2>Denominations</h2>
+            <div class="denomination-list">
+                {% for denomination in denominations %}
+                <div class="denomination-row">
+                    <div class="denomination-value">₹{{ denomination.value }}</div>
+                    <div class="denomination-count">
+                        <input type="number" 
+                               id="customer_denom_{{ denomination.value }}" 
+                               name="customer_denomination_{{ denomination.value }}" 
+                               class="customer-denomination-input"
+                               value="0" 
+                               min="0" 
+                               step="1"
+                               data-value="{{ denomination.value }}"
+                               placeholder="0">
+                    </div>
+                    <div class="denomination-label">Count</div>
+                </div>
+                {% empty %}
+                <p>No denominations configured. Please add denominations in admin panel.</p>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="bill-summary">
+            <h2 style="margin: 0 0 16px 0; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; font-size: 18px;">Bill Summary</h2>
+            <div class="bill-summary-row">
+                <span><strong>Total Price (without tax):</strong></span>
+                <span><strong>₹<span id="total_without_tax">0.00</span></strong></span>
+            </div>
+            <div class="bill-summary-row">
+                <span><strong>Total Tax:</strong></span>
+                <span><strong>₹<span id="total_tax">0.00</span></strong></span>
+            </div>
+            <div class="bill-summary-row total">
+                <span><strong>Grand Total:</strong></span>
+                <span><strong>₹<span id="grand_total">0.00</span></strong></span>
+            </div>
+        </div>
+        
+        <div class="cash-paid-section">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="cash_paid_display">Cash paid by customer</label>
+                    <div class="calculated-amount">
+                        <strong>Amount: ₹<span id="calculated_total">0.00</span></strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <input type="hidden" id="paid_amount" name="paid_amount" value="0">
+        
+        <div class="form-actions">
+            <a href="{% url 'billing:create_bill' %}" class="btn-cancel">Cancel</a>
+            <button type="submit" class="btn">Generate Bill</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let productIndex = 1;
+    
+    // Function to calculate price for a single product row
+    function calculateProductPrice(productRow) {
+        const productSelect = productRow.querySelector('.product-select');
+        const quantityInput = productRow.querySelector('.quantity-input');
+        const selectedOption = productSelect.options[productSelect.selectedIndex];
+        
+        const unitPriceDisplay = productRow.querySelector('.unit-price-display');
+        const subtotalDisplay = productRow.querySelector('.subtotal-display');
+        const taxDisplay = productRow.querySelector('.tax-display');
+        const totalDisplay = productRow.querySelector('.total-display');
+        
+        if (selectedOption && selectedOption.value && quantityInput.value) {
+            const unitPrice = parseFloat(selectedOption.getAttribute('data-price')) || 0;
+            const taxPercentage = parseFloat(selectedOption.getAttribute('data-tax')) || 0;
+            const quantity = parseInt(quantityInput.value) || 0;
+            
+            const subtotal = unitPrice * quantity;
+            const taxAmount = (subtotal * taxPercentage) / 100;
+            const total = subtotal + taxAmount;
+            
+            // Update displays
+            unitPriceDisplay.textContent = '₹' + unitPrice.toFixed(2);
+            subtotalDisplay.textContent = '₹' + subtotal.toFixed(2);
+            taxDisplay.textContent = '₹' + taxAmount.toFixed(2);
+            // Update all total displays in the row (including the large one in totals section)
+            const allTotalDisplays = productRow.querySelectorAll('.total-display');
+            allTotalDisplays.forEach(display => {
+                display.textContent = '₹' + total.toFixed(2);
+            });
+        } else {
+            // Reset displays if product or quantity not selected
+            unitPriceDisplay.textContent = '₹0.00';
+            subtotalDisplay.textContent = '₹0.00';
+            taxDisplay.textContent = '₹0.00';
+            // Update all total displays in the row
+            const allTotalDisplays = productRow.querySelectorAll('.total-display');
+            allTotalDisplays.forEach(display => {
+                display.textContent = '₹0.00';
+            });
+        }
+        
+        // Update bill summary
+        calculateBillSummary();
+    }
+    
+    // Function to calculate total bill summary
+    function calculateBillSummary() {
+        const productRows = document.querySelectorAll('.product-row');
+        let totalWithoutTax = 0;
+        let totalTax = 0;
+        
+        productRows.forEach(function(row) {
+            const productSelect = row.querySelector('.product-select');
+            const quantityInput = row.querySelector('.quantity-input');
+            const selectedOption = productSelect.options[productSelect.selectedIndex];
+            
+            if (selectedOption && selectedOption.value && quantityInput.value) {
+                const unitPrice = parseFloat(selectedOption.getAttribute('data-price')) || 0;
+                const taxPercentage = parseFloat(selectedOption.getAttribute('data-tax')) || 0;
+                const quantity = parseInt(quantityInput.value) || 0;
+                
+                const subtotal = unitPrice * quantity;
+                const taxAmount = (subtotal * taxPercentage) / 100;
+                
+                totalWithoutTax += subtotal;
+                totalTax += taxAmount;
+            }
+        });
+        
+        const grandTotal = totalWithoutTax + totalTax;
+        
+        document.getElementById('total_without_tax').textContent = totalWithoutTax.toFixed(2);
+        document.getElementById('total_tax').textContent = totalTax.toFixed(2);
+        document.getElementById('grand_total').textContent = grandTotal.toFixed(2);
+    }
+    
+    document.getElementById('addProductBtn').addEventListener('click', function() {
+        const container = document.getElementById('productsContainer');
+        const firstItem = container.querySelector('.product-row');
+        const newItem = firstItem.cloneNode(true);
+        
+        newItem.setAttribute('data-index', productIndex);
+        newItem.querySelector('.product-select').value = '';
+        newItem.querySelector('.quantity-input').value = '';
+        
+        // Reset price displays for new row (there are multiple total-display, get all)
+        const priceDisplays = newItem.querySelectorAll('.unit-price-display, .subtotal-display, .tax-display, .total-display');
+        priceDisplays.forEach(display => {
+            display.textContent = '₹0.00';
+        });
+        
+        productIndex++;
+        
+        container.appendChild(newItem);
+        
+        // Attach event listeners to new row
+        const productSelect = newItem.querySelector('.product-select');
+        const quantityInput = newItem.querySelector('.quantity-input');
+        
+        productSelect.addEventListener('change', function() {
+            calculateProductPrice(newItem);
+        });
+        
+        quantityInput.addEventListener('input', function() {
+            calculateProductPrice(newItem);
+        });
+        
+        quantityInput.addEventListener('change', function() {
+            calculateProductPrice(newItem);
+        });
+        
+        // Attach remove event
+        newItem.querySelector('.remove-product').addEventListener('click', function() {
+            if (container.querySelectorAll('.product-row').length > 1) {
+                newItem.remove();
+                calculateBillSummary();
+            } else {
+                alert('At least one product is required.');
+            }
+        });
+    });
+    
+    // Attach event listeners to first product row
+    const firstProductRow = document.querySelector('.product-row');
+    const firstProductSelect = firstProductRow.querySelector('.product-select');
+    const firstQuantityInput = firstProductRow.querySelector('.quantity-input');
+    
+    firstProductSelect.addEventListener('change', function() {
+        calculateProductPrice(firstProductRow);
+    });
+    
+    firstQuantityInput.addEventListener('input', function() {
+        calculateProductPrice(firstProductRow);
+    });
+    
+    firstQuantityInput.addEventListener('change', function() {
+        calculateProductPrice(firstProductRow);
+    });
+    
+    // Attach remove event to first item
+    document.querySelector('.remove-product').addEventListener('click', function() {
+        const container = document.getElementById('productsContainer');
+        if (container.querySelectorAll('.product-row').length > 1) {
+            this.closest('.product-row').remove();
+            calculateBillSummary();
+        } else {
+            alert('At least one product is required.');
+        }
+    });
+    
+    // Validate stock on quantity change
+    document.getElementById('productsContainer').addEventListener('change', function(e) {
+        if (e.target.classList.contains('quantity-input')) {
+            const productRow = e.target.closest('.product-row');
+            const productSelect = productRow.querySelector('.product-select');
+            const selectedOption = productSelect.options[productSelect.selectedIndex];
+            
+            if (selectedOption && selectedOption.value) {
+                const stock = parseInt(selectedOption.getAttribute('data-stock'));
+                const quantity = parseInt(e.target.value);
+                
+                if (quantity > stock) {
+                    alert(`Insufficient stock. Available: ${stock}`);
+                    e.target.value = stock;
+                    calculateProductPrice(productRow);
+                }
+            }
+        }
+    });
+    
+    // Calculate total paid amount from customer denominations
+    function calculateTotalFromDenominations() {
+        const denominationInputs = document.querySelectorAll('.customer-denomination-input');
+        let total = 0;
+        
+        denominationInputs.forEach(function(input) {
+            const value = parseFloat(input.getAttribute('data-value'));
+            const count = parseInt(input.value) || 0;
+            total += value * count;
+        });
+        
+        document.getElementById('calculated_total').textContent = total.toFixed(2);
+        document.getElementById('paid_amount').value = total.toFixed(2);
+    }
+    
+    // Add event listeners to all denomination inputs
+    document.querySelectorAll('.customer-denomination-input').forEach(function(input) {
+        input.addEventListener('input', calculateTotalFromDenominations);
+        input.addEventListener('change', calculateTotalFromDenominations);
+        
+        // Auto-select value on focus so typing replaces the default "0"
+        input.addEventListener('focus', function(e) {
+            e.target.select();
+        });
+        
+        // If value is "0" and user clicks, clear it
+        input.addEventListener('click', function(e) {
+            if (e.target.value === '0') {
+                e.target.select();
+            }
+        });
+    });
+    
+    // Calculate initial totals
+    calculateTotalFromDenominations();
+    calculateBillSummary();
+</script>
+{% endblock %}
